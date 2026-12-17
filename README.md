@@ -10,7 +10,7 @@ The repository simulates the whole chain and asks three questions:
 
 ## Setup
 
-* **Array:** 8 mm-wavelength sites at approximate public coordinates (Hawaii, Arizona, Mexico, Chile, Spain, France, South Pole, Greenland), λ = 1.3 mm. The source is at declination +12.4°, observed over 24 h at a 10° elevation limit. This gives **284 visibilities**, a longest baseline of **8.4 Gλ** (≈ 25 µas nominal resolution), and **167 independent closure triangles**.
+* **Array:** 8 mm-wavelength sites at approximate public coordinates (Hawaii, Arizona, Mexico, Chile, Spain, France, South Pole, Greenland), λ = 1.3 mm. The source is at declination +12.4°, observed over 24 h at a 10° elevation limit. This gives **284 visibilities**, a longest baseline of **8.4 Gλ** (≈ 25 µas nominal resolution), and **167 independent closure triangles**. The phase count across scans is **284 = 117 station-phase differences + 167 independent closure phases**.
 * **Sky:** a 42 µas ring with a 60% brightness asymmetry, 0.6 Jy, on a 64 × 64 grid with 2 µas pixels. Thermal noise is σ = 10 mJy per complex visibility.
 * **Imaging:** $I=\mathrm{softplus}(z)$ for positivity. The loss is χ² plus total variation, plus maximum entropy relative to a 60 µas Gaussian, plus a total-flux penalty. It is minimised with torch L-BFGS.
 * **Score:** normalised cross-correlation with the truth after both are blurred to 10 µas, maximised over translations. Closure phases carry no absolute position.
@@ -50,7 +50,7 @@ vlbi/sky.py             ring / knot models, Gaussian blur
 vlbi/imaging.py         forward model, closure triangles, RML (TV + MEM + flux), chi^2, nxcorr
 experiments/run_all.py  every number and figure in this README (~6 min on a laptop CPU)
 tests/test_vlbi.py      adjointness of the forward model, zero-spacing flux, closure-phase
-                        invariance to station phases, shift-invariant score, chi^2 of pure noise,
+                        response to station errors, shifts and half-turns, shift-invariant score, chi^2 of pure noise,
                         RML beats the dirty image on a small problem
 ```
 

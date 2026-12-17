@@ -34,6 +34,12 @@ def test_zero_baseline_visibility_is_total_flux():
     assert np.isclose(fwd(img)[0], 0.7)
 
 
+def closure_phasors(vis, tri):
+    ab, bc, ac = tri.T
+    phase = np.angle(vis[ab] * vis[bc] * np.conj(vis[ac]))
+    return np.exp(1j * phase)
+
+
 def test_closure_phases_ignore_station_phase_errors():
     cov, fwd = small_setup()
     tri = closure_triangles(cov["i"], cov["j"], cov["t"])
@@ -43,12 +49,31 @@ def test_closure_phases_ignore_station_phase_errors():
     g = rng.uniform(0, 2 * np.pi, (cov["t"].max() + 1, len(cov["names"])))
     vis_g = vis * np.exp(1j * (g[cov["t"], cov["i"]] - g[cov["t"], cov["j"]]))
 
-    def cphase(v):
-        return np.angle(v[tri[:, 0]] * v[tri[:, 1]] * np.conj(v[tri[:, 2]]))
-
-    assert np.allclose(np.exp(1j * cphase(vis)), np.exp(1j * cphase(vis_g)))
+    assert np.allclose(closure_phasors(vis, tri), closure_phasors(vis_g, tri))
     assert np.allclose(np.abs(vis), np.abs(vis_g))
     assert not np.allclose(vis, vis_g)
+
+
+def test_closure_phases_ignore_translation_but_detect_half_turn():
+    cov, fwd = small_setup()
+    tri = closure_triangles(cov["i"], cov["j"], cov["t"])
+    img = crescent(fwd.npix, 5.0)
+    # Avoid wrapping flux across the field on non-grid Fourier samples.
+    img[-2:, :] = 0
+    img[:, :3] = 0
+    vis = fwd(img)
+    cp = closure_phasors(vis, tri)
+
+    shifted = fwd(np.roll(img, (2, -3), axis=(0, 1)))
+    assert not np.allclose(shifted, vis)
+    assert np.allclose(np.abs(shifted), np.abs(vis))
+    assert np.allclose(closure_phasors(shifted, tri), cp)
+
+    rotated = fwd(img[::-1, ::-1])
+    rotated_cp = closure_phasors(rotated, tri)
+    assert np.allclose(np.abs(rotated), np.abs(vis))
+    assert np.allclose(rotated_cp, cp.conj())
+    assert not np.allclose(rotated_cp, cp)
 
 
 def test_nxcorr_aligned_is_shift_invariant():
