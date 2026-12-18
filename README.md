@@ -1,5 +1,7 @@
 # Imaging a black-hole-like ring from a sparse VLBI array
 
+> **AI-assisted self-study reproduction.** Most of the code, figures and text here were written by AI coding assistants (Claude and Codex) as a learning exercise. It reproduces published results on a small scale and is not independent research.
+
 A self-contained toy version of the imaging problem behind Event Horizon Telescope–style observations. A handful of radio dishes spread over the Earth measure only a few hundred Fourier components (visibilities) of a ~40 µas image. The image has to be recovered by **regularised maximum likelihood (RML)**: an optimisation over pixel values that balances data fit against image priors, instead of inverting the Fourier transform.
 
 The repository simulates the whole chain and asks three questions:
@@ -30,9 +32,9 @@ With random per-station, per-scan phase errors, the complex visibilities are use
 
 ![validation and knot test](figures/validation_and_knot_test.png)
 
-**Left: choosing the regulariser without the truth.** I ran 5-fold cross-validation on visibilities for TV = MEM weights from 0.003 to 30. The held-out reduced χ² is flat (≈ 1.23–1.24) up to weight 0.3, then rises sharply (1.41 at 0.95, 2.29 at 3, 18.8 at 30). The *one-standard-error rule* picks the strongest weight whose held-out χ² is within one standard error of the minimum: **w = 0.3**. That gives nxcorr 0.998, against a best possible 0.9985 over the grid (at w = 0.95). The plain minimum-CV choice (w = 0.0095) under-regularises: nxcorr 0.994. The held-out χ² stays above 1 because the held-out baselines are not exactly interpolated from the other 80%.
+**Left: choosing the regulariser without the truth.** Five-fold cross-validation on the visibilities was run for TV = MEM weights from 0.003 to 30. The held-out reduced χ² is flat (≈ 1.23–1.24) up to weight 0.3, then rises sharply (1.41 at 0.95, 2.29 at 3, 18.8 at 30). The *one-standard-error rule* picks the strongest weight whose held-out χ² is within one standard error of the minimum: **w = 0.3**. That gives nxcorr 0.998, against a best possible 0.9985 over the grid (at w = 0.95). The plain minimum-CV choice (w = 0.0095) under-regularises: nxcorr 0.994. The held-out χ² stays above 1 because the held-out baselines are not exactly interpolated from the other 80%.
 
-**Middle: is a faint knot real?** I added a compact component (6 µas FWHM, 34 µas from centre, just outside the ring) carrying 0–5% of the flux. For each of 12 noise and fold draws, I fit two images on 80% of the visibilities: one free, and one forced to zero inside an 8 µas circle around the knot. I then compared their χ² on the held-out 20%. The detection threshold is the 95th percentile of the no-knot runs.
+**Middle: is a faint knot real?** A compact component (6 µas FWHM, 34 µas from centre, just outside the ring) carrying 0–5% of the flux is added to the sky. For each of 12 noise and fold draws, two images are fit on 80% of the visibilities: one free, and one forced to zero inside an 8 µas circle around the knot. Their χ² on the held-out 20% is then compared. The detection threshold is the 95th percentile of the no-knot runs.
 
 | knot flux | 0% | 1% | 2% | 3% | 5% |
 |---|---|---|---|---|---|
