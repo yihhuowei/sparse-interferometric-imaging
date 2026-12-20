@@ -64,6 +64,8 @@ python experiments/run_all.py
 
 ## Limitations
 
+* At high signal-to-noise ratio, `rml` uses twice the small-noise variances for both amplitudes and closure phases because each component of the complex noise has variance $\sigma^2/2$. This halves both data weights relative to fixed regularizers without changing their ratio, and the diagonal closure loss also ignores correlations between triangles that share a baseline.
+
 * The (u,v) coverage is a toy. Real arrays have elevation-dependent noise, missing scans, amplitude gain errors (closure amplitudes would handle those), polarisation, and time variability of the source.
 * The images are 64 × 64 and use a dense Fourier matrix. Real pipelines use NUFFTs.
 * The knot test uses one position and one size. Mapping the detection threshold against distance from the ring, and comparing the held-out test with a posterior-sampling method (for example a score-based or variational prior), would be the natural next step.
