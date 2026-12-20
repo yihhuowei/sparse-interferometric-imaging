@@ -54,6 +54,29 @@ def test_closure_phases_ignore_station_phase_errors():
     assert not np.allclose(vis, vis_g)
 
 
+def test_closure_phase_noise_covariance():
+    from experiments.run_all import noisy
+
+    cov, _ = small_setup()
+    tri = closure_triangles(cov["i"], cov["j"], cov["t"])
+    sigma = 0.05
+    incidence = np.zeros((len(tri), len(cov["u"])))
+    incidence[np.arange(len(tri))[:, None], tri] = (1, 1, -1)
+    # Unit point source: diagonal 0.00375, shared baseline +/-0.00125 rad^2.
+    expected = (sigma**2 / 2) * (incidence @ incidence.T)
+
+    vis = noisy(np.ones((20_000, len(cov["u"]))), np.random.default_rng(0), sigma)
+    phases = np.angle(closure_phasors(vis.T, tri))
+    measured = np.cov(phases)
+    assert np.isclose(measured.trace(), expected.trace(), rtol=0.01)
+    pairs = np.triu_indices(len(tri), k=1)
+    for sign in (-1, 1):
+        mask = sign * expected[pairs] > 0
+        values = measured[pairs][mask]
+        assert values.size and np.all(sign * values > 0)
+        assert np.isclose(values.mean(), expected[pairs][mask].mean(), rtol=0.03)
+
+
 def test_closure_phases_ignore_translation_but_detect_half_turn():
     cov, fwd = small_setup()
     tri = closure_triangles(cov["i"], cov["j"], cov["t"])
